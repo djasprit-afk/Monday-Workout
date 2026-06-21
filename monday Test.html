@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Monday Push Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 16px;
+            padding-bottom: 80px; /* Space for submit button */
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 0;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .card h3 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .target {
+            font-size: 12px;
+            color: var(--primary);
+            background: #eff6ff;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .set-header {
+            display: grid;
+            grid-template-columns: 40px 1fr 1fr 1fr;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 12px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .set-row {
+            display: grid;
+            grid-template-columns: 40px 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .set-num {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 8px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px; /* Prevents iOS zoom */
+            text-align: center;
+            background: #f8fafc;
+            font-family: inherit;
+        }
+
+        input[type="text"] {
+            text-align: left;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+        }
+
+        .notes-row {
+            margin-top: 8px;
+        }
+
+        .notes-row input {
+            font-size: 14px;
+            padding: 8px;
+            text-align: left;
+        }
+
+        /* Cardio & Core Specific */
+        .extra-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+
+        .submit-btn {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            cursor: pointer;
+            width: calc(100% - 32px);
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Monday Push</h1>
+    <p class="subtitle">Log your weights, reps, and RIR.</p>
+
+    <div id="workout-container">
+        <!-- Exercises will be generated here by JavaScript -->
+    </div>
+
+    <!-- Cardio Section -->
+    <div class="card">
+        <h3>Treadmill <span class="target">20 Min</span></h3>
+        <div class="extra-grid">
+            <input type="number" id="cardio-speed" placeholder="Speed">
+            <input type="number" id="cardio-inc" placeholder="Incline">
+            <input type="number" id="cardio-dist" placeholder="Distance" style="grid-column: span 2;">
+        </div>
+        <div class="checkbox-row">
+            <input type="checkbox" id="cardio-done">
+            <label for="cardio-done">Completed 20 Min?</label>
+        </div>
+    </div>
+
+    <!-- Core Section -->
+    <div class="card">
+        <h3>Abs <span class="target">Custom</span></h3>
+        <div class="extra-grid">
+            <input type="text" id="abs-ex" placeholder="Exercise Name" style="grid-column: span 2;">
+            <input type="number" id="abs-sets" placeholder="Sets">
+            <input type="number" id="abs-reps" placeholder="Reps">
+        </div>
+        <div class="checkbox-row">
+            <input type="checkbox" id="abs-done">
+            <label for="abs-done">Completed Abs?</label>
+        </div>
+    </div>
+
+    <button class="submit-btn" onclick="submitWorkout()">Submit Workout to Email</button>
+
+    <script>
+        // Workout Data
+        const program = [
+            { id: 'ex1', name: 'Incline DB Press', target: '4 x 8-10', sets: 4 },
+            { id: 'ex2', name: 'Flat DB Press', target: '4 x 8-10', sets: 4 },
+            { id: 'ex3', name: 'Machine Chest Press', target: '3 x 10-12', sets: 3, notes: 'Seat Level: ' },
+            { id: 'ex4', name: 'Cable Fly', target: '2 x 12-15', sets: 2, notes: 'Cable Height: ' },
+            { id: 'ex5', name: 'Rope Pushdown', target: '4 x 10-12', sets: 4 },
+            { id: 'ex6', name: 'Overhead Rope Ext.', target: '3 x 10-12', sets: 3 }
+        ];
+
+        // Generate UI dynamically
+        const container = document.getElementById('workout-container');
+
+        program.forEach((ex) => {
+            let setsHtml = '';
+            for (let i = 1; i <= ex.sets; i++) {
+                setsHtml += `
+                    <div class="set-row">
+                        <span class="set-num">${i}</span>
+                        <input type="number" id="${ex.id}-w${i}" placeholder="Lbs">
+                        <input type="number" id="${ex.id}-r${i}" placeholder="Reps">
+                        <input type="number" id="${ex.id}-rir${i}" placeholder="RIR">
+                    </div>
+                `;
+            }
+
+            let notesHtml = '';
+            if (ex.notes !== undefined) {
+                notesHtml = `
+                    <div class="notes-row">
+                        <input type="text" id="${ex.id}-notes" placeholder="Notes (e.g. ${ex.notes})">
+                    </div>
+                `;
+            }
+
+            const cardHtml = `
+                <div class="card">
+                    <h3>${ex.name} <span class="target">${ex.target}</span></h3>
+                    <div class="set-header">
+                        <span>Set</span>
+                        <span>Weight</span>
+                        <span>Reps</span>
+                        <span>RIR</span>
+                    </div>
+                    ${setsHtml}
+                    ${notesHtml}
+                </div>
+            `;
+            container.innerHTML += cardHtml;
+        });
+
+        // Collect data and trigger email
+        function submitWorkout() {
+            const date = new Date().toLocaleDateString();
+            let emailBody = `Monday Push Workout Log - ${date}\n\n`;
+            
+            emailBody += `EXERCISE LOG\n`;
+            emailBody += `-------------------------------------------------\n`;
+            emailBody += `Exercise              | Set | Lbs | Reps | RIR\n`;
+            emailBody += `-------------------------------------------------\n`;
+
+            program.forEach(ex => {
+                for (let i = 1; i <= ex.sets; i++) {
+                    let w = document.getElementById(`${ex.id}-w${i}`).value || '-';
+                    let r = document.getElementById(`${ex.id}-r${i}`).value || '-';
+                    let rir = document.getElementById(`${ex.id}-rir${i}`).value || '-';
+                    
+                    // Formatting text columns to look somewhat tabular in email
+                    let exName = i === 1 ? ex.name.padEnd(21, ' ') : "".padEnd(21, ' ');
+                    emailBody += `${exName} |  ${i}  | ${w.toString().padEnd(3, ' ')} |  ${r.toString().padEnd(3, ' ')} |  ${rir}\n`;
+                }
+                
+                let notesInput = document.getElementById(`${ex.id}-notes`);
+                if (notesInput && notesInput.value) {
+                    emailBody += `   -> Notes: ${notesInput.value}\n`;
+                }
+                emailBody += `-------------------------------------------------\n`;
+            });
+
+            // Cardio Data
+            let cSpeed = document.getElementById('cardio-speed').value || '-';
+            let cInc = document.getElementById('cardio-inc').value || '-';
+            let cDist = document.getElementById('cardio-dist').value || '-';
+            let cDone = document.getElementById('cardio-done').checked ? 'Yes' : 'No';
+
+            emailBody += `\nCARDIO & CORE\n`;
+            emailBody += `-------------------------------------------------\n`;
+            emailBody += `Treadmill (20 Min) | Done: ${cDone} | Spd: ${cSpeed} | Inc: ${cInc} | Dist: ${cDist}\n`;
+
+            // Abs Data
+            let aEx = document.getElementById('abs-ex').value || 'Custom';
+            let aSets = document.getElementById('abs-sets').value || '-';
+            let aReps = document.getElementById('abs-reps').value || '-';
+            let aDone = document.getElementById('abs-done').checked ? 'Yes' : 'No';
+
+            emailBody += `Abs                | Done: ${aDone} | Ex: ${aEx} | Sets: ${aSets} | Reps: ${aReps}\n`;
+
+            // Trigger Email
+            const subject = encodeURIComponent(`Workout Log - Monday Push - ${date}`);
+            const body = encodeURIComponent(emailBody);
+            
+            window.location.href = `mailto:d.jasprit@gmail.com?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>
